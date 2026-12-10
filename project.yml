@@ -1,0 +1,86 @@
+name: WhiteCheonjiin
+options:
+  bundleIdPrefix: com.junoworld
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    ENABLE_BITCODE: NO
+    CLANG_ENABLE_MODULES: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  WhiteCheonjiinApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: WhiteCheonjiinApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.junoworld.WhiteCheonjiin
+        PRODUCT_NAME: WhiteCheonjiinApp
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SUPPORTS_MACCATALYST: NO
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    info:
+      path: Support/App-Info.plist
+      properties:
+        CFBundleDisplayName: 화이트 천지인
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+    dependencies:
+      - target: WhiteCheonjiinKeyboard
+        embed: true
+
+  WhiteCheonjiinKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WhiteCheonjiinKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.junoworld.WhiteCheonjiin.keyboard
+        PRODUCT_NAME: WhiteCheonjiinKeyboard
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Support/Keyboard-Info.plist
+      properties:
+        CFBundleDisplayName: 화이트 천지인
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: ko-KR
+            RequestsOpenAccess: false
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+
+schemes:
+  WhiteCheonjiinApp:
+    build:
+      targets:
+        WhiteCheonjiinApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release
