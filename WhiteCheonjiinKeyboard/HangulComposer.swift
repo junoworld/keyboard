@@ -39,8 +39,23 @@ final class HangulComposer {
         "du": 8, "ddu": 12, "ud": 13, "udd": 17,
         "idi": 1, "iddi": 3, "dii": 5, "ddii": 7,
         "duid": 9, "duidi": 10, "dui": 11,
-        "uddi": 14, "uddii": 15, "udi": 16, "ui": 19
+        "uddi": 14, "uddii": 15, "udi": 16, "ui": 19,
+        // ㅓ·ㅗ 를 먼저 누른 뒤 · 를 더해도 되도록(ㅕ·ㅛ·ㅖ)
+        "did": 6, "didi": 7, "dud": 12
     ]
+
+    /// 아직 모음이 완성되지 않은 조합(예: "dd", "dui")도 받아들인다.
+    private static let vowelPrefixes: Set<String> = {
+        var prefixes = Set<String>()
+        for sequence in vowelTable.keys {
+            var prefix = ""
+            for character in sequence {
+                prefix.append(character)
+                prefixes.insert(prefix)
+            }
+        }
+        return prefixes
+    }()
 
     /// choseong index -> jongseong index (쌍자음 ㄸㅃㅉ 은 종성 불가)
     private static let jongFromCho: [Int: Int] = [
@@ -87,7 +102,7 @@ final class HangulComposer {
         13: (8, 16),  // ㄾ -> ㄹ / ㅌ
         14: (8, 17),  // ㄿ -> ㄹ / ㅍ
         15: (8, 18),  // ㅀ -> ㄹ / ㅎ
-        18: (7, 9)    // ㅄ -> ㅂ / ㅅ
+        18: (17, 9)   // ㅄ -> ㅂ / ㅅ
     ]
 
     weak var delegate: HangulComposerDelegate?
@@ -98,23 +113,22 @@ final class HangulComposer {
     // MARK: - Reading
 
     var currentText: String {
-        if let cho = state.cho {
-            if let jung = state.jung {
+        if let jung = state.jung {
+            if let cho = state.cho {
                 let code = 0xAC00 + (cho * 21 + jung) * 28 + (state.jong ?? 0)
                 if let scalar = UnicodeScalar(UInt32(code)) {
                     return String(Character(scalar))
                 }
                 return ""
             }
-            return HangulComposer.choseongList[cho]
-        }
-        if let jung = state.jung {
             return HangulComposer.jungseongList[jung]
         }
-        if state.vowelSequence == "d" {
-            return "\u{318D}" // ㆍ
+        // 아직 완성되지 않은 모음(예: ·, ··)은 ㆍ 로 보여 준다.
+        let pendingDots = String(repeating: "\u{318D}", count: state.vowelSequence.filter { $0 == "d" }.count)
+        if let cho = state.cho {
+            return HangulComposer.choseongList[cho] + pendingDots
         }
-        return ""
+        return pendingDots
     }
 
     var hasComposing: Bool { !state.isEmpty }
@@ -204,6 +218,13 @@ final class HangulComposer {
                 var next = state
                 next.vowelSequence = sequence
                 next.jung = medial
+                apply(next)
+                return
+            }
+            if HangulComposer.vowelPrefixes.contains(sequence) {
+                var next = state
+                next.vowelSequence = sequence
+                next.jung = nil
                 apply(next)
             }
             return
